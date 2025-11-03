@@ -1,0 +1,77 @@
+package ui;
+
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import dao.FeedbackDAO;
+import org.jfree.chart.ChartFrame;
+import org.jfree.chart.JFreeChart;
+
+public class DashboardUI {
+    public static void main(String[] args) {
+
+        JFrame f = new JFrame("Admin Dashboard - Feedback System");
+        f.setSize(900,550);
+        f.setLayout(null);
+
+        JButton loadBtn   = new JButton("Load All");
+        JButton exportBtn = new JButton("Export CSV");
+        JButton searchBtn = new JButton("Search");
+        JButton pieBtn    = new JButton("Show Pie Chart");
+
+        JTextField searchField = new JTextField();
+        JTable table = new JTable();
+        JScrollPane sp = new JScrollPane(table);
+
+        loadBtn.setBounds(20,20,120,30);
+        exportBtn.setBounds(150,20,120,30);
+        searchField.setBounds(290,20,160,30);
+        searchBtn.setBounds(460,20,100,30);
+        pieBtn.setBounds(570,20,150,30);
+        sp.setBounds(20,70,840,420);
+
+        f.add(loadBtn);
+        f.add(exportBtn);
+        f.add(searchField);
+        f.add(searchBtn);
+        f.add(pieBtn);
+        f.add(sp);
+
+        // ✅ Load All
+        loadBtn.addActionListener(e -> {
+            DefaultTableModel model = FeedbackDAO.getAllFeedbacksAsTableModel();
+            table.setModel(model);
+        });
+
+        // ✅ Export CSV
+        exportBtn.addActionListener(e -> {
+            String filename = "feedback_export_" + System.currentTimeMillis() + ".csv";
+            FeedbackDAO.exportToCSV(filename);
+            JOptionPane.showMessageDialog(f, "Exported: " + filename);
+        });
+
+        // ✅ Search feedback
+        searchBtn.addActionListener(e -> {
+            String key = searchField.getText().trim();
+            if(key.isEmpty()) {
+                JOptionPane.showMessageDialog(f, "Enter name or email to search");
+                return;
+            }
+            table.setModel(FeedbackDAO.searchFeedback(key));
+        });
+
+        // ✅ Pie Chart
+        pieBtn.addActionListener(e -> {
+            try {
+                JFreeChart chart = FeedbackDAO.getRatingPieChart();
+                ChartFrame frame = new ChartFrame("Rating Pie Chart", chart);
+                frame.setSize(500,400);
+                frame.setVisible(true);
+            } catch (Exception ex) {
+                ex.printStackTrace();
+            }
+        });
+
+        f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        f.setVisible(true);
+    }
+}
